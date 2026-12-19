@@ -121,7 +121,7 @@ for u in range(len(database.reactions)):
 
   loss = loss + (abs(d)+d)/(2*vocab_size)
 
-  smiles = t.SmilesReader.detokenise(logits.argmax(dim=-1).tolist(), vocab_size, vocab_size+1, vocab_size+2)
+  smiles = t.SmilesReader.detokenise(logits.argmax(dim=-1).tolist()[0], vocab_size, vocab_size+1, vocab_size+2)
 
   valid = True
   separate_logits = smiles.split(".")
