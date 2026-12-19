@@ -52,7 +52,7 @@ PTH_MODEL_NAME = best_name
 
 
 reactions_file = Path(__file__).parent / PICKELED_REACTION_DATABASE_FILE_NAME
-model_file = Path(__file__).parent / PTH_MODEL_NAME
+model_file = Path(__file__).parent / "checkpoint" / PTH_MODEL_NAME
 
 if reactions_file.is_file():
 
