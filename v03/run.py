@@ -20,6 +20,37 @@ penalty_importance = 1
 BUCKET_SIZE = 100
 BATCH_SIZE = 64
 
+folder = Path(__file__).parent
+
+checkpoint = folder / "checkpoint"
+
+files = [file.name for file in checkpoint.iterdir() if file.is_file()]
+
+best_name = ""
+
+files_nums = []
+
+best_nums = (-1, -1, -1)
+
+
+for name in files:
+  #three numbers epoch, batch_key, batch_element
+
+  parts = name.removesuffix(".pth").split("_")
+
+  file_epoch = int(parts[2])
+  file_bacth_key = int(parts[5])
+  file_batch_element = int(parts[8])
+
+  nums = (file_epoch, file_bacth_key, file_batch_element)
+
+  if nums > best_nums:
+    best_nums = nums
+    best_name = name
+
+PTH_MODEL_NAME = best_name
+
+
 reactions_file = Path(__file__).parent / PICKELED_REACTION_DATABASE_FILE_NAME
 model_file = Path(__file__).parent / PTH_MODEL_NAME
 
@@ -49,8 +80,12 @@ model = md.Seq2Seq(vocab_size+3, 256, 3, 256, vocab_size, vocab_size+1, vocab_si
 
 if model_file.is_file():
   try:
-    state_dict = torch.load("model.pth", weights_only=True, map_location=torch.device("cpu"))
-    model.load_state_dict(state_dict["model_state_dict"])
+    state_dict = torch.load(model_file, map_location="cpu", weights_only=False)
+    uncom_model_state = {
+      key.removeprefix("_orig_mod."): value
+      for key, value in state_dict["model_state_dict"].items()
+    }
+    model.load_state_dict(uncom_model_state)
 
   except:
     raise ValueError(f"The state dict in file {PTH_MODEL_NAME} is corrupted")
